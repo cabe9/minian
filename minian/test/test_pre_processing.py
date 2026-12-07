@@ -1,6 +1,7 @@
 import holoviews as hv
 import numpy as np
 import pytest
+from tifffile import imwrite
 
 from ..io import load_videos
 from ..preprocessing import denoise, remove_background, stripe_correction
@@ -32,6 +33,15 @@ def test_can_load_videos(varr):
     assert varr.shape[0] == 900  # frames
     assert varr.shape[1] == 480  # height
     assert varr.shape[2] == 752  # width
+
+
+@pytest.mark.parametrize("suffix", [".tif", ".tiff"])
+def test_load_tiff_stack(tmp_path, suffix):
+    frames = np.arange(3 * 5 * 7, dtype=np.uint16).reshape(3, 5, 7)
+    imwrite(tmp_path / f"recording{suffix}", frames, photometric="minisblack")
+
+    movie = load_videos(str(tmp_path), pattern=r"\.tiff?$")
+    np.testing.assert_array_equal(movie.values, frames)
 
 
 def test_remove_background(varr):

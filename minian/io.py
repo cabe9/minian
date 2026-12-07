@@ -45,7 +45,7 @@ def load_videos(
     downsample_strategy: str = "subset",
     post_process: Callable | None = None,
 ) -> xr.DataArray:
-    """
+    r"""
     Load multiple videos in a folder and return a `xr.DataArray`.
 
     Load videos from the folder specified in `vpath` and according to the regex
@@ -60,9 +60,10 @@ def load_videos(
     vpath : str
         The path containing the videos to load.
     pattern : regexp, optional
-        The regexp matching the filenames of the videso. By default
+        The regexp matching the video filenames. By default
         `r"msCam[0-9]+\.avi$"`, which can be interpreted as filenames starting
         with "msCam" followed by at least a number, and then followed by ".avi".
+        For TIFF stacks, ``r"\.tiff?$"`` matches both ".tif" and ".tiff".
     dtype : Union[str, type], optional
         Datatype of the resulting DataArray, by default `np.float32`. The source
         footage is 8-bit, so its values are represented exactly in `float32`
@@ -97,7 +98,7 @@ def load_videos(
     FileNotFoundError
         if no files under `vpath` match the pattern `pattern`
     ValueError
-        if the matched files does not have extension ".avi", ".mkv" or ".tif"
+        if the matched files have an extension other than ".avi", ".mkv", ".tif", or ".tiff"
     NotImplementedError
         if `downsample_strategy` is not "subset" or "mean"
     """
@@ -112,7 +113,7 @@ def load_videos(
     file_extension = os.path.splitext(vlist[0])[1]
     if file_extension in (".avi", ".mkv"):
         movie_load_func = _load_avi_lazy
-    elif file_extension == ".tif":
+    elif file_extension in (".tif", ".tiff"):
         movie_load_func = _load_tif_lazy
     else:
         raise ValueError("Extension not supported.")
